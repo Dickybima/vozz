@@ -386,7 +386,7 @@
     mintPass,
     passConfigured,
     short,
-    explorerTx: (h) => `${NET.explorerUrl}/tx/${h}`,
+    explorerTx: (h) => `${NET.explorerUrl}/${NET.txPath || "tx"}/${h}`,
     explorerAddress: (a) => `${NET.explorerUrl}/address/${a}`,
   };
 })();

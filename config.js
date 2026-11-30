@@ -8,20 +8,22 @@
  * Mining Pass contract (see contracts/README.md), its address goes in `passAddress`
  * for that network — `npm run deploy:<network>` in contracts/ fills it in for you.
  *
- * Mainnet (chain ID 99901): fill in `rpcUrl` and `explorerUrl` from Kinetiq's official
- * Elysium docs, then switch `network` to "mainnet".
+ * Mainnet (chain ID 99901) uses Kinetiq's public RPC, which all users share; for heavy
+ * production traffic swap in a provider endpoint (Alchemy, Dwellir, QuickNode, ...).
+ * `txPath` is the explorer's path for transaction pages.
  */
 window.VOZZ_CONFIG = Object.assign(
   {
-    network: "testnet",
+    network: "mainnet",
     passPriceEth: "0.001", // Mining Pass price in the native currency (HYPE)
     networks: {
       mainnet: {
         chainId: 99901,
         name: "Elysium",
         currency: { name: "HYPE", symbol: "HYPE", decimals: 18 },
-        rpcUrl: "", // TODO: official public Elysium mainnet RPC
-        explorerUrl: "", // TODO: official Elysium mainnet explorer
+        rpcUrl: "https://rpc.elysium.kinetiq.xyz",
+        explorerUrl: "https://elysium.kinetiq.xyz/explorer",
+        txPath: "transaction",
         passAddress: "",
       },
       testnet: {

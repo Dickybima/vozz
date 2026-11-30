@@ -76,7 +76,7 @@ const X_POST_ID = "2113652208571228400";
 
 ## Elysium
 
-Network settings live in `config.js`. Elysium is Kinetiq's EVM Layer 2 (Arbitrum Orbit) on Hyperliquid, with gas paid in HYPE. The site currently uses the **testnet** (chain ID 99801 / `0x185d9`, RPC `https://testnet-rpc.elysium.kinetiq.xyz`, explorer `https://explorer-elysium-testnet.t.conduit.xyz`). Mainnet is chain ID 99901 / `0x1863d`: add its official public RPC and explorer URLs to `config.js` and set `network: "mainnet"` before launch. Check every value against Kinetiq's official Elysium docs.
+Network settings live in `config.js`. Elysium is Kinetiq's EVM Layer 2 (Arbitrum Orbit) on Hyperliquid, with gas paid in HYPE. The site uses **mainnet**: chain ID 99901 / `0x1863d`, public RPC `https://rpc.elysium.kinetiq.xyz` (shared by all users, so use a provider endpoint for heavy traffic), explorer `https://elysium.kinetiq.xyz/explorer`. The testnet is chain ID 99801 / `0x185d9`, RPC `https://testnet-rpc.elysium.kinetiq.xyz`; switch with `network: "testnet"` in `config.js`.
 
 ## Storing waitlist signups
 

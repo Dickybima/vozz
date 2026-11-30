@@ -29,7 +29,7 @@ You need a deployer wallet with a little HYPE on the target network for gas. **D
 # Elysium Testnet (chain ID 99801) — get test HYPE from Kinetiq's Elysium testnet faucet
 PRIVATE_KEY=0x... npm run deploy:testnet
 
-# Elysium mainnet (chain ID 99901) — set rpcUrl/explorerUrl in ../config.js first
+# Elysium mainnet (chain ID 99901)
 PRIVATE_KEY=0x... OWNER=0xYourOwnerOrSafe npm run deploy:mainnet
 ```
 
