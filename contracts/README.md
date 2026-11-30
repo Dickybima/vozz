@@ -1,23 +1,25 @@
 # VOZZ contracts
 
-## VozzToken — the mineable $VOZZ token
+## VozzMiner — proof-of-work pool for the Montra-launched $VOZZ
 
-`src/VozzToken.sol` is an ERC-20 (OpenZeppelin 5.0.2) where every token is mined by proof-of-work. It has no owner, no admin functions and no premine.
+$VOZZ itself is launched on Montra (Uniswap v4, paired with HYPE), so this repo doesn't deploy the token. `src/VozzMiner.sol` holds a pool of that token and pays it to proof-of-work miners. It has no owner and no withdraw function; its only state-changing function is `mine`.
 
-- **Mining:** `mint(nonce)` succeeds when `uint256(keccak256(abi.encodePacked(challenge, msg.sender, nonce))) <= currentTarget()`. The reward goes to `msg.sender`, and a new `challenge` is derived from the winning digest and the previous block hash.
-- **Reward:** 50 VOZZ, halving every 210,000 solutions; capped at 21,000,000 VOZZ (`MiningFinished` after that).
+- **Mining:** `mine(nonce)` succeeds when `uint256(keccak256(abi.encodePacked(challenge, msg.sender, nonce))) <= currentTarget()`. The reward goes to `msg.sender`, and a new `challenge` is derived from the winning digest and the previous block hash.
+- **Reward:** `poolBalance() / REWARD_DIVISOR` (immutable, set at deploy; 500,000 by default). `PoolEmpty` when that rounds to zero. Anyone can top the pool up with a plain ERC-20 transfer.
 - **Difficulty:** after each solution the target moves 1/8 of the way toward one solution per `TARGET_TIME` (60 s). `currentTarget()` doubles for every 4 × `TARGET_TIME` without a solution (up to `MAX_TARGET` = 2^240), so a too-high difficulty recovers on its own.
-- **Reads:** `miningState()` returns `(challenge, currentTarget, reward, solutions, lastSolveTime, totalSupply)` in one call; `digestOf(miner, nonce)` hashes exactly like `mint`.
-- **Errors:** `InvalidSolution` (wrong or stale nonce, or a nonce found for another address), `MiningFinished`, `BadTarget` (constructor).
+- **Reads:** `miningState()` returns `(challenge, currentTarget, reward, solutions, lastSolveTime, poolBalance)` in one call; `digestOf(miner, nonce)` hashes exactly like `mine`; `totalPaid()`.
+- **Errors:** `InvalidSolution` (wrong or stale nonce, or a nonce found for another address), `PoolEmpty`, `BadConfig` (constructor).
 
-Deploy (writes `tokenAddress` into `../config.js`; the deployer only pays gas):
+Deploy after the Montra launch (writes `tokenAddress` and `minerAddress` into `../config.js`; the deployer only pays gas), then send the mining VOZZ to the printed address:
 
 ```bash
-PRIVATE_KEY=0x... npm run deploy:token:testnet
-PRIVATE_KEY=0x... npm run deploy:token:mainnet
+VOZZ_TOKEN=0x... PRIVATE_KEY=0x... npm run deploy:miner:testnet
+VOZZ_TOKEN=0x... PRIVATE_KEY=0x... npm run deploy:miner:mainnet
 ```
 
-`INITIAL_HASHES` (default `268435456`, i.e. 2^28) sets the expected hashes per block at launch, and `RPC_URL` overrides the RPC from `../config.js`.
+Optional: `REWARD_DIVISOR` (default `500000`), `INITIAL_HASHES` (default `268435456`, i.e. 2^28 expected hashes per block at launch), `RPC_URL`.
+
+`src/mocks/MockVozz.sol` is a plain fixed-supply ERC-20 used only by the tests.
 
 ## VozzMiningPass (on hold)
 
@@ -38,8 +40,8 @@ Built on OpenZeppelin Contracts 5.0.2 and compiled with solc 0.8.26 (optimizer o
 ```bash
 cd contracts
 npm install
-npm run build   # compile -> build/VozzToken.json, build/VozzMiningPass.json
-npm test        # 13 tests on a local in-process chain (token tests mine with ../miner/keccak-miner.js)
+npm run build   # compile -> build/VozzMiner.json, build/VozzMiningPass.json, build/MockVozz.json
+npm test        # 15 tests on a local in-process chain (miner tests mine with ../miner/keccak-miner.js)
 ```
 
 ### Deploy (Mining Pass)

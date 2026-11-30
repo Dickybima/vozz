@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>VOZZ — Mine $VOZZ on Elysium</title>
-  <meta name="description" content="Mine $VOZZ with real proof-of-work, right in your browser. Every token is mined on Elysium — no premine, no owner, 21,000,000 max supply." />
+  <meta name="description" content="Mine $VOZZ with real proof-of-work, right in your browser. $VOZZ launches on Montra (Elysium) paired with HYPE; miners earn it from an ownerless on-chain mining pool." />
   <meta name="theme-color" content="#05070d" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -26,6 +26,7 @@
       <a href="#how">How it works</a>
       <a href="#tokenomics">Tokenomics</a>
       <a href="#faq">FAQ</a>
+      <a href="https://montramarkets.xyz/" class="nav-buy" id="nav-buy" target="_blank" rel="noopener">Buy</a>
       <a href="https://x.com/vozzGPU" class="nav-x" target="_blank" rel="noopener" aria-label="VOZZ on X (@vozzGPU)" title="Follow @vozzGPU on X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
       <button type="button" class="btn btn-small" id="wallet-btn">Connect Wallet</button>
     </nav>
@@ -39,7 +40,8 @@
       </h1>
       <p class="subtitle">
         Real proof-of-work, right in your browser. Your device hashes keccak-256 puzzles &mdash;
-        find a solution and the <strong>VOZZ</strong> contract on <strong>Elysium</strong> mints the block reward straight to your wallet.
+        find a solution and the <strong>VOZZ</strong> mining pool on <strong>Elysium</strong> pays the block reward straight to your wallet.
+        Trade $VOZZ against <strong>HYPE</strong> on Montra.
       </p>
 
       <div class="chain-badge">
@@ -47,6 +49,8 @@
         <span>Mining on <strong id="net-name">Elysium</strong></span>
         <span class="chain-meta" id="net-meta">Chain ID 99901 &middot; gas in HYPE</span>
       </div>
+
+      <a class="buy-link" id="buy-link" href="https://montramarkets.xyz/" target="_blank" rel="noopener">Buy $VOZZ on Montra &mdash; VOZZ/HYPE &rarr;</a>
 
       <div class="miner" id="miner">
         <div class="miner-notice" id="miner-notice" hidden></div>
@@ -85,7 +89,7 @@
         </div>
 
         <div class="supply">
-          <div class="supply-head"><span>Mined supply</span><span id="supply-text">— / 21,000,000 VOZZ</span></div>
+          <div class="supply-head"><span>Mining pool paid out</span><span id="supply-text">—</span></div>
           <div class="supply-track"><div class="supply-bar" id="supply-bar"></div></div>
         </div>
 
@@ -113,7 +117,7 @@
         <article class="card">
           <div class="card-icon"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="18" width="10" height="10" rx="1"/><rect x="19" y="18" width="10" height="10" rx="1"/><rect x="32" y="18" width="10" height="10" rx="1"/><path d="M16 23h3M29 23h3"/></svg></div>
           <h3>3. Submit</h3>
-          <p>Found one? Confirm the <code>mint</code> transaction in your wallet. The contract checks your proof and mints the reward to you.</p>
+          <p>Found one? Confirm the <code>mine</code> transaction in your wallet. The pool contract checks your proof and sends the $VOZZ reward to you.</p>
         </article>
         <article class="card">
           <div class="card-icon"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6v8M24 34v8M6 24h8M34 24h8"/><circle cx="24" cy="24" r="10"/><path d="M24 18v6l4 3"/></svg></div>
@@ -126,14 +130,23 @@
     <section class="section" id="tokenomics">
       <h2 class="section-title"><span>02</span> Tokenomics</h2>
       <div class="stats token-stats">
-        <div class="stat"><span class="stat-label">Max supply</span><span class="stat-value">21,000,000</span></div>
-        <div class="stat"><span class="stat-label">Starting reward</span><span class="stat-value">50 VOZZ</span></div>
-        <div class="stat"><span class="stat-label">Halving</span><span class="stat-value">every 210,000 blocks</span></div>
-        <div class="stat"><span class="stat-label">Block target</span><span class="stat-value">~60 seconds</span></div>
-        <div class="stat"><span class="stat-label">Premine</span><span class="stat-value">0</span></div>
-        <div class="stat"><span class="stat-label">Owner / admin</span><span class="stat-value">none</span></div>
+        <div class="stat"><span class="stat-label">Launch</span><span class="stat-value">Montra &middot; Elysium</span></div>
+        <div class="stat"><span class="stat-label">Pair</span><span class="stat-value">VOZZ / HYPE</span></div>
+        <div class="stat"><span class="stat-label">Total supply</span><span class="stat-value" id="tk-supply">set at launch</span></div>
+        <div class="stat"><span class="stat-label">Supply in the pool at launch</span><span class="stat-value">100%</span></div>
+        <div class="stat"><span class="stat-label">Liquidity</span><span class="stat-value">locked forever</span></div>
+        <div class="stat"><span class="stat-label">Presale / team / vesting</span><span class="stat-value">none</span></div>
+        <div class="stat"><span class="stat-label">Owner, mint, tax</span><span class="stat-value">none</span></div>
+        <div class="stat"><span class="stat-label">Mining pool</span><span class="stat-value" id="tk-pool">—</span></div>
+        <div class="stat"><span class="stat-label">Reward per block</span><span class="stat-value">0.0002% of pool</span></div>
       </div>
-      <p class="token-contract">Contract: <a id="token-link" target="_blank" rel="noopener"><code id="token-addr">not deployed yet</code></a></p>
+      <ul class="token-notes">
+        <li><strong>Launch on Montra.</strong> $VOZZ is created by Montra on Elysium and goes 100% into a Uniswap v4 pool paired with native HYPE. No bonding curve, no migration, and the liquidity can never be removed.</li>
+        <li><strong>Mining pool.</strong> The VOZZ bought at launch for mining is sent to the VozzMiner contract. It has no owner and no withdraw function &mdash; its VOZZ can only leave as mining rewards, and anyone can top it up.</li>
+        <li><strong>Emission.</strong> Each block pays 0.0002% of what's left in the pool, about one block per minute, so payouts shrink smoothly and the pool halves roughly every 8 months.</li>
+      </ul>
+      <p class="token-contract">Token: <a id="token-link" target="_blank" rel="noopener"><code id="token-addr">launching on Montra</code></a></p>
+      <p class="token-contract">Mining pool: <a id="miner-link" target="_blank" rel="noopener"><code id="miner-addr">not deployed yet</code></a></p>
     </section>
 
     <section class="section" id="faq">
@@ -141,7 +154,7 @@
       <div class="faq">
         <details>
           <summary>Is this real mining?</summary>
-          <p>Yes. Your device computes real keccak-256 hashes, and only a valid proof-of-work is accepted by the VOZZ contract. Nothing is simulated: the reward is minted on-chain on Elysium.</p>
+          <p>Yes. Your device computes real keccak-256 hashes, and only a valid proof-of-work is accepted by the VozzMiner contract. Nothing is simulated: the reward is paid on-chain on Elysium in real $VOZZ, the same token that trades against HYPE on Montra.</p>
         </details>
         <details>
           <summary>Does it use my CPU or GPU?</summary>
@@ -149,7 +162,7 @@
         </details>
         <details>
           <summary>Why do I need HYPE?</summary>
-          <p>Elysium is Kinetiq's EVM Layer 2 on Hyperliquid, and gas is paid in HYPE. Each found block is a <code>mint</code> transaction from your wallet, so keep a small HYPE balance on Elysium (chain ID 99901).</p>
+          <p>Elysium is Kinetiq's EVM Layer 2 on Hyperliquid, and gas is paid in HYPE. Each found block is a <code>mine</code> transaction from your wallet, so keep a small HYPE balance on Elysium (chain ID 99901).</p>
         </details>
         <details>
           <summary>What if someone else finds the block first?</summary>
@@ -160,8 +173,16 @@
           <p>No. Your wallet address is part of the hash, so a nonce you found is only valid when sent from your address.</p>
         </details>
         <details>
+          <summary>Where can I buy or sell VOZZ?</summary>
+          <p>On Montra, in the VOZZ/HYPE pool on Elysium. Mined VOZZ lands in your wallet and can be traded there like any other VOZZ.</p>
+        </details>
+        <details>
+          <summary>What happens when the mining pool runs low?</summary>
+          <p>Rewards are a fixed share of what's left, so they shrink gradually instead of stopping. Anyone can send VOZZ to the mining pool to top it up, and nobody can take VOZZ out of it except miners.</p>
+        </details>
+        <details>
           <summary>Is VOZZ worth anything?</summary>
-          <p>VOZZ has no guaranteed value. It is an experimental, community-mined token with no team allocation. Nothing here is financial advice &mdash; don't spend more on gas and electricity than you're willing to lose.</p>
+          <p>VOZZ has no guaranteed value; its price is set by the market on Montra. Nothing here is financial advice &mdash; don't spend more on gas, electricity or HYPE than you're willing to lose.</p>
         </details>
       </div>
     </section>
@@ -170,9 +191,9 @@
   <footer class="footer">
     <span class="footer-brand">
       <img src="assets/logo-mark.svg" alt="" width="22" height="22" />
-      &copy; <span id="year"></span> VOZZ &middot; Proof-of-work token on Elysium.
+      &copy; <span id="year"></span> VOZZ &middot; Proof-of-work mining on Elysium &middot; launched on Montra.
     </span>
-    <span class="footer-note">VOZZ is an independent project and is not affiliated with or endorsed by Kinetiq or Hyperliquid.</span>
+    <span class="footer-note">VOZZ is an independent project and is not affiliated with or endorsed by Montra, Kinetiq or Hyperliquid.</span>
   </footer>
 
   <div class="toast" id="toast" role="alert" aria-live="assertive"></div>

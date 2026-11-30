@@ -483,6 +483,18 @@ code {
 .miner-log .muted { color: var(--muted); }
 
 .token-stats { margin-top: 0; }
+.token-notes { margin-top: 22px; display: grid; gap: 10px; padding-left: 20px; color: var(--muted); max-width: 860px; }
+.token-notes strong { color: var(--text); }
+.buy-link {
+  display: inline-block;
+  margin-top: 16px;
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 1px dashed rgba(0, 255, 170, 0.5);
+}
+.buy-link:hover { color: var(--green); }
+.nav-links a.nav-buy { color: var(--green); font-weight: 600; }
 .token-contract { margin-top: 18px; color: var(--muted); font-size: 0.9rem; overflow-wrap: anywhere; }
 .token-contract a { text-decoration: none; }
 

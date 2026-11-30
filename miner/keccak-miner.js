@@ -1,5 +1,5 @@
 /*
- * VOZZ proof-of-work core: a keccak-256 search specialised for the VozzToken puzzle
+ * VOZZ proof-of-work core: a keccak-256 search specialised for the VozzMiner puzzle
  *
  *     keccak256(abi.encodePacked(bytes32 challenge, address miner, uint256 nonce)) <= target
  *

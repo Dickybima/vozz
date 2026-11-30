@@ -2,34 +2,43 @@
 
 # VOZZ — mine $VOZZ on Elysium
 
-VOZZ is a proof-of-work token on **Elysium** (Kinetiq's EVM Layer 2 on Hyperliquid) that anyone can mine from the browser. The site is the miner: connect a wallet, press **Start Mining**, and your device searches for keccak-256 solutions. Each solution is sent as a `mint` transaction and the `VozzToken` contract mints the block reward to the miner. No premine, no owner, 21,000,000 max supply.
+$VOZZ launches on **Montra** (montramarkets.xyz) on **Elysium**, Kinetiq's EVM Layer 2 on Hyperliquid, paired with **HYPE** in a Uniswap v4 pool. This site is a browser miner for it: connect a wallet, press **Start Mining**, and your device searches for keccak-256 proof-of-work solutions. Each solution is sent to the `VozzMiner` pool contract, which pays the block reward in $VOZZ.
+
+## Tokenomics
+
+- **Launch:** Montra creates the $VOZZ ERC-20 and puts 100% of the supply in a VOZZ/HYPE Uniswap v4 pool. There is no bonding curve and no migration, the liquidity is locked for good, and there's no presale, team allocation or vesting. The token has no owner, no minting after launch and no transfer tax (per Montra's docs). Total supply is chosen at launch (1 billion to 1 quadrillion).
+- **Mining pool:** the VOZZ bought at launch for mining is sent to `VozzMiner`. It has no owner and no withdraw function, so that VOZZ can only leave as mining rewards. Anyone can top the pool up by sending VOZZ to it.
+- **Emission:** each block pays pool / 500,000 (0.0002% of what's left). At about one block per minute, the pool halves roughly every 8 months.
 
 ## How mining works
 
 - **Puzzle:** find a `nonce` with `keccak256(abi.encodePacked(challenge, minerAddress, nonce)) <= target`. The miner's address is in the hash, so a solution can't be stolen from the mempool.
-- **Reward:** 50 VOZZ per block, halving every 210,000 blocks (21M cap, like Bitcoin).
 - **Difficulty:** retargets after every block toward ~60 seconds per block. If nobody solves for 4 minutes the target loosens (difficulty halves every 4 minutes of silence), so mining can't get stuck.
 - **Challenge:** replaced after every block, so everyone starts the next block fresh. Stale solutions are caught by a simulated call before the wallet is asked to sign, so they cost no gas.
 - **Browser miner:** `miner/keccak-miner.js` is a dependency-free keccak-f[1600] specialised for the 84-byte puzzle; `miner/worker.js` runs it in one Web Worker per thread; `miner/miner.js` reads the chain, hands out jobs, measures hashrate and submits solutions through the connected wallet. Each found block needs one wallet confirmation and a little HYPE for gas.
 
-## Launching
+## Launch checklist
 
-1. Deploy the token (needs a deployer wallet with a little HYPE on Elysium; the deployer gets no tokens or rights):
+1. Launch $VOZZ on Montra (montramarkets.xyz/launch) with HYPE as the pair. Use the creator's first buy for the VOZZ you want to give to miners.
+2. Deploy the mining pool against that token. This needs a deployer wallet with a little HYPE on Elysium, and the deployer gets no rights:
    ```bash
    cd contracts && npm install
-   PRIVATE_KEY=0x... npm run deploy:token:mainnet
+   VOZZ_TOKEN=0x<your Montra token> PRIVATE_KEY=0x... npm run deploy:miner:mainnet
    ```
-   This writes the address into `config.js` (`networks.mainnet.tokenAddress`). Until then the page shows "contract isn't deployed yet" and the Start button is disabled.
-2. Commit and publish the site. `INITIAL_HASHES` sets the starting difficulty (default 2^28 ≈ 268M hashes per block, ~1 minute for ~4.5 MH/s of combined miners); it retargets from there.
+   This writes `tokenAddress` and `minerAddress` into `config.js`.
+3. Send the mining VOZZ to the printed `VozzMiner` address.
+4. Set `buyUrl` in `config.js` to your token's Montra page, then commit and publish the site. Until steps 2–3 are done, the page shows "mining pool isn't live yet" and Start is disabled.
+
+`REWARD_DIVISOR` (default 500000) and `INITIAL_HASHES` (default 2^28 ≈ 268M hashes per block) can be set when deploying.
 
 ## Files
 
 - `index.html` — the mining app (miner panel, how it works, tokenomics, FAQ)
 - `app.js` — page UI: wallet button, start/stop, threads, live stats and activity log
 - `miner/` — browser proof-of-work miner (see above)
-- `config.js` — Elysium network settings and contract addresses
+- `config.js` — Elysium network settings, the $VOZZ token and mining pool addresses, and the Montra buy link
 - `wallet.js` — wallet picker (EIP-6963: MetaMask, Rabby, Coinbase, OKX, … plus open-in-app links on mobile), network switching, RPC helpers and `sendTx()` (simulate → sign → wait)
-- `contracts/` — `VozzToken` (the mineable token) and the unused Mining Pass NFT, with tests and deploy scripts. See `contracts/README.md`.
+- `contracts/` — `VozzMiner` (the proof-of-work pool) and the unused Mining Pass NFT, with tests and deploy scripts. See `contracts/README.md`.
 - `style.css` — neon/cyberpunk theme, responsive
 - `background.js` — decorative canvas animation behind the page (a wall of GPUs, hash rain, a block lane); it is not connected to real mining
 - `assets/logo.svg` — full logo (mark + wordmark)

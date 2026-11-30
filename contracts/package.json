@@ -5,8 +5,8 @@
   "scripts": {
     "build": "node scripts/compile.mjs",
     "test": "node --test test/*.test.mjs",
-    "deploy:token:testnet": "node scripts/deploy-token.mjs testnet",
-    "deploy:token:mainnet": "node scripts/deploy-token.mjs mainnet",
+    "deploy:miner:testnet": "node scripts/deploy-miner.mjs testnet",
+    "deploy:miner:mainnet": "node scripts/deploy-miner.mjs mainnet",
     "deploy:pass:testnet": "node scripts/deploy.mjs testnet",
     "deploy:pass:mainnet": "node scripts/deploy.mjs mainnet"
   },

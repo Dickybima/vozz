@@ -1,10 +1,11 @@
 /*
  * VOZZ miner controller (browser). Runs the proof-of-work search in Web Workers and
- * submits solutions to the VozzToken contract through the connected wallet.
+ * submits solutions to the VozzMiner pool contract through the connected wallet; the pool
+ * pays the block reward in $VOZZ (the Montra-launched token).
  *
  *   VozzMiner.start(address, threads)  begin mining for `address`
  *   VozzMiner.stop()
- *   VozzMiner.fetchState()             read challenge / target / reward / supply from chain
+ *   VozzMiner.fetchState()             read challenge / target / reward / pool from chain
  *   VozzMiner.onChange(fn)             fn(snapshot) on every update
  *   VozzMiner.onLog(fn)                fn(text, kind) for the activity log
  *
@@ -14,16 +15,18 @@
   const W = window.VozzWallet;
   const NET = W.network;
   const TOKEN = NET.tokenAddress || "";
-  const SEL = { miningState: "0xf06d67bb", mint: "0xa0712d68", balanceOf: "0x70a08231" };
+  const POOL = NET.minerAddress || "";
+  const SEL = { miningState: "0xf06d67bb", mine: "0x4d474898", balanceOf: "0x70a08231", totalSupply: "0x18160ddd", totalPaid: "0xe7b0f666" };
   const ERRORS = {
-    "0xd9c1988f": "Another miner solved this block first — your solution is stale. Mining the next one…",
-    "0x8a7d2016": "All 21,000,000 VOZZ have been mined.",
+    "0xd9c1988f": "This block was already solved, so the solution is stale (no gas spent). Mining the next one…",
+    "0xb9c049a0": "The mining pool is empty right now. Mining resumes once it is topped up with VOZZ.",
   };
   const POLL_MS = 4000;
   const TWO256 = 1n << 256n;
   const workerUrl = new URL("miner/worker.js", document.baseURI).href;
 
-  const configured = () => /^0x[0-9a-fA-F]{40}$/.test(TOKEN);
+  const isAddr = (a) => /^0x[0-9a-fA-F]{40}$/.test(a);
+  const configured = () => isAddr(TOKEN) && isAddr(POOL);
   const hex32 = (n) => "0x" + n.toString(16).padStart(64, "0");
   const word = (hex, i) => BigInt("0x" + hex.slice(2 + 64 * i, 2 + 64 * (i + 1)));
 
@@ -37,7 +40,7 @@
     found: 0,
     mined: 0,
     address: null,
-    chain: null, // { challenge, target, reward, solutions, lastSolveTime, supply }
+    chain: null, // { challenge, target, reward, solutions, lastSolveTime, pool, supply, paid }
     balance: null,
     native: null,
   };
@@ -54,14 +57,20 @@
 
   async function fetchState() {
     if (!S.configured) return null;
-    const out = await W.rpc("eth_call", [{ to: TOKEN, data: SEL.miningState }, "latest"]);
+    const [out, sup, paid] = await Promise.all([
+      W.rpc("eth_call", [{ to: POOL, data: SEL.miningState }, "latest"]),
+      W.rpc("eth_call", [{ to: TOKEN, data: SEL.totalSupply }, "latest"]),
+      W.rpc("eth_call", [{ to: POOL, data: SEL.totalPaid }, "latest"]),
+    ]);
     S.chain = {
       challenge: "0x" + out.slice(2, 66),
       target: word(out, 1),
       reward: word(out, 2),
       solutions: Number(word(out, 3)),
       lastSolveTime: Number(word(out, 4)),
-      supply: word(out, 5),
+      pool: word(out, 5),
+      supply: BigInt(sup),
+      paid: BigInt(paid),
     };
     if (S.address) {
       const [bal, nat] = await Promise.all([
@@ -121,11 +130,11 @@
     log(`Solution found! nonce ${nonce.slice(0, 10)}…${nonce.slice(-6)}`, "ok");
     try {
       const hash = await W.sendTx(
-        { to: TOKEN, data: SEL.mint + nonce.slice(2) },
+        { to: POOL, data: SEL.mine + nonce.slice(2) },
         {
           errors: ERRORS,
           onStatus: (stage, h) => {
-            if (stage === "confirm") log("Confirm the mint transaction in your wallet…");
+            if (stage === "confirm") log("Confirm the mining transaction in your wallet…");
             if (stage === "pending") log(`Submitted ${h.slice(0, 10)}… — waiting for Elysium`);
           },
         }
@@ -137,6 +146,7 @@
     } catch (err) {
       log(err.message || String(err), "err");
     } finally {
+      jobId++; // drop late results from workers still on the old challenge
       S.submitting = false;
       await refresh(true);
     }
@@ -155,13 +165,13 @@
   }
 
   async function start(address, threads = S.threads) {
-    if (!S.configured) throw new Error("The VOZZ token contract isn't deployed yet.");
+    if (!S.configured) throw new Error("The VOZZ mining pool isn't live yet.");
     if (S.running) stop();
     S.address = address;
     S.threads = threads;
     S.hashrate = 0;
     await fetchState();
-    if (S.chain.reward === 0n) throw new Error(ERRORS["0x8a7d2016"]);
+    if (S.chain.reward === 0n) throw new Error(ERRORS["0xb9c049a0"]);
     spawn(threads);
     S.running = true;
     postJob();
@@ -213,6 +223,7 @@
   window.VozzMiner = {
     get configured() { return S.configured; },
     tokenAddress: TOKEN,
+    minerAddress: POOL,
     maxThreads: Math.max(1, navigator.hardwareConcurrency || 4),
     start,
     stop,

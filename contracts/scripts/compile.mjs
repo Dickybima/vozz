@@ -1,5 +1,5 @@
 // Compiles a contract in src/ with solc-js and writes build/<Name>.json ({ abi, bytecode }).
-// Usage: node scripts/compile.mjs [VozzToken|VozzMiningPass] (default: both)
+// Usage: node scripts/compile.mjs [VozzMiner|VozzMiningPass|mocks/MockVozz] (default: all)
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
@@ -9,8 +9,9 @@ const require = createRequire(import.meta.url);
 const solc = require("solc");
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
-export function compile(name = "VozzMiningPass") {
-  const file = `${name}.sol`;
+export function compile(source = "VozzMiningPass") {
+  const file = `${source}.sol`;
+  const name = path.basename(source);
   const input = {
     language: "Solidity",
     sources: { [file]: { content: fs.readFileSync(path.join(ROOT, "src", file), "utf8") } },
@@ -35,8 +36,8 @@ export function compile(name = "VozzMiningPass") {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  for (const name of process.argv[2] ? [process.argv[2]] : ["VozzToken", "VozzMiningPass"]) {
+  for (const name of process.argv[2] ? [process.argv[2]] : ["VozzMiner", "VozzMiningPass", "mocks/MockVozz"]) {
     const { bytecode } = compile(name);
-    console.log(`Compiled ${name} (${(bytecode.length - 2) / 2} bytes) -> build/${name}.json`);
+    console.log(`Compiled ${name} (${(bytecode.length - 2) / 2} bytes) -> build/${path.basename(name)}.json`);
   }
 }

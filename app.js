@@ -1,6 +1,6 @@
 /*
  * VOZZ — mining page UI. Connects a wallet (wallet.js), drives the proof-of-work miner
- * (miner/miner.js) and renders live stats from the VozzToken contract on Elysium.
+ * (miner/miner.js) and renders live stats from the VozzMiner pool and the $VOZZ token on Elysium.
  */
 (() => {
   const W = window.VozzWallet;
@@ -58,12 +58,19 @@
   threads.value = Math.max(1, Math.min(M.maxThreads, M.snapshot().threads));
   $("threads-val").textContent = threads.value;
 
-  if (M.configured) {
+  if (NET.buyUrl) ["buy-link", "nav-buy"].forEach((id) => ($(id).href = NET.buyUrl));
+  const isAddr = (a) => /^0x[0-9a-fA-F]{40}$/.test(a || "");
+  if (isAddr(M.tokenAddress)) {
     $("token-addr").textContent = M.tokenAddress;
     if (NET.explorerUrl) $("token-link").href = W.explorerAddress(M.tokenAddress);
-  } else {
+  }
+  if (isAddr(M.minerAddress)) {
+    $("miner-addr").textContent = M.minerAddress;
+    if (NET.explorerUrl) $("miner-link").href = W.explorerAddress(M.minerAddress);
+  }
+  if (!M.configured) {
     notice.hidden = false;
-    notice.textContent = `The VOZZ token contract isn't deployed on ${NET.name} yet. Mining opens as soon as it is live.`;
+    notice.textContent = `The VOZZ mining pool isn't live on ${NET.name} yet. Mining opens as soon as $VOZZ launches on Montra and the pool is funded.`;
   }
 
   /* ---------- Render ---------- */
@@ -75,7 +82,7 @@
     walletBtn.classList.toggle("btn-addr", connected);
     $("miner-wallet").textContent = connected ? `${st.info ? st.info.name + " · " : ""}${W.short(st.address)}` : "No wallet connected";
 
-    const state = !M.configured ? "Waiting for contract" : s.submitting ? "Submitting block…" : s.running ? "Mining" : "Idle";
+    const state = !M.configured ? "Waiting for launch" : s.submitting ? "Submitting block…" : s.running ? "Mining" : "Idle";
     $("miner-state").textContent = state;
     $("miner-dot").className = "miner-dot" + (s.submitting ? " busy" : s.running ? " on" : "");
     mineBtn.disabled = !M.configured;
@@ -95,9 +102,12 @@
     $("st-eta").textContent = s.running ? duration(s.eta) : "—";
     $("st-blocks").textContent = c ? c.solutions.toLocaleString("en-US") : "—";
     if (c) {
-      const pct = Number((c.supply * 10000n) / (21000000n * 10n ** 18n)) / 100;
-      $("supply-text").textContent = `${fmt(c.supply, 0)} / 21,000,000 VOZZ`;
-      $("supply-bar").style.width = Math.max(pct, c.supply > 0n ? 0.5 : 0) + "%";
+      const total = c.pool + c.paid;
+      const pct = total > 0n ? Number((c.paid * 10000n) / total) / 100 : 0;
+      $("supply-text").textContent = `${fmt(c.paid, 0)} paid · ${fmt(c.pool, 0)} VOZZ left`;
+      $("supply-bar").style.width = Math.max(pct, c.paid > 0n ? 0.5 : 0) + "%";
+      $("tk-supply").textContent = fmt(c.supply, 0);
+      $("tk-pool").textContent = fmt(c.pool, 0) + " VOZZ";
     }
   }
 
@@ -162,5 +172,5 @@
     M.fetchState().catch((err) => addLog("Couldn't reach Elysium RPC: " + (err.message || err), "err"));
     setInterval(() => !M.snapshot().running && M.fetchState().catch(() => {}), 15000);
   }
-  addLog(M.configured ? "Ready. Connect a wallet and press Start Mining." : "Waiting for the VOZZ contract to be deployed.", "muted");
+  addLog(M.configured ? "Ready. Connect a wallet and press Start Mining." : "Waiting for the $VOZZ launch on Montra and the mining pool.", "muted");
 })();
