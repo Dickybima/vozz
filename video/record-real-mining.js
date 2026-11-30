@@ -2,7 +2,7 @@
  * Records "Mining $VOZZ" from the real site (index.html + miner/), mining for real against
  * a local Elysium-like chain (ganache, chain ID 99901) with the real VozzMiner contract and
  * a stand-in VOZZ token, because the Montra token isn't live yet. The video says so on its
- * closing card. Encodes assets/vozz-mining.mp4 (1920×1080) plus a poster.
+ * closing card ("MINE $VOZZ NOW"). Encodes assets/vozz-mining.mp4 (1920×1080) plus a poster.
  *
  *   node video/record-real-mining.js
  *
@@ -126,7 +126,7 @@ const until = async (page, fn, ms) => { try { await page.waitForFunction(fn, nul
         await scroll(page, await page.locator("#tokenomics").evaluate((e) => e.offsetTop - 70));
         await wait(5000);
         await cap();
-        await card(`<div><img src="/assets/logo-mark.svg"><h1>COMING <em>SOON</em></h1><p>Mine $VOZZ in your browser · trade VOZZ/HYPE on Montra</p><p class="k">www.vozz.fun · @vozzGPU</p><p style="margin-top:22px;font:400 15px Inter,sans-serif;color:#5d6d84">Recorded on a local Elysium test chain before launch.</p></div>`);
+        await card(`<div><img src="/assets/logo-mark.svg"><h1>MINE <em>$VOZZ</em> NOW</h1><p>Mine in your browser · trade VOZZ/HYPE on Montra</p><p class="k">www.vozz.fun · @vozzGPU</p><p style="margin-top:22px;font:400 15px Inter,sans-serif;color:#5d6d84">Demo recorded on a local Elysium test chain.</p></div>`);
         await wait(3800);
       }
     );
