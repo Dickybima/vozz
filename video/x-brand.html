@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>VOZZ X profile assets</title>
+<!--
+  Source for the X (Twitter) profile picture and header.
+  Open ?view=avatar (1000x1000) or ?view=banner (1500x500); render both to PNG with
+  `node video/render-x-brand.js`.
+-->
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@500;600&display=swap" rel="stylesheet" />
+<style>
+  :root { --bg: #05070d; --green: #00ffaa; --cyan: #00d4ff; --violet: #7a5cff; --magenta: #ff2bd6; --lime: #ccff00; --text: #e6f1ff; --muted: #8a9bb4; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { background: var(--bg); }
+  .art { position: relative; overflow: hidden; background: var(--bg); color: var(--text); font-family: Inter, sans-serif; }
+  .grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(0,255,170,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(0,255,170,.06) 1px, transparent 1px); background-size: 40px 40px; }
+  .rain { position: absolute; inset: 0; font: 600 14px/18px "JetBrains Mono", monospace; color: rgba(0,255,170,.06); white-space: pre; overflow: hidden; }
+  .rain b { color: rgba(0,255,170,.22); font-weight: 700; }
+  .glow { position: absolute; border-radius: 50%; filter: blur(60px); }
+  .grad { background: linear-gradient(90deg, var(--green), var(--cyan) 55%, var(--violet)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+  /* ---------- Avatar ---------- */
+  #avatar { width: 1000px; height: 1000px; }
+  #avatar .glow.a { width: 640px; height: 640px; left: 180px; top: 180px; background: radial-gradient(circle, rgba(0,255,170,.35), rgba(0,212,255,.12) 55%, transparent 70%); }
+  #avatar .ring { position: absolute; inset: 0; }
+  #avatar .mark { position: absolute; left: 210px; top: 196px; width: 580px; height: 580px; filter: drop-shadow(0 0 28px rgba(0,255,170,.55)) drop-shadow(0 0 70px rgba(0,212,255,.35)); }
+  #avatar .tick { position: absolute; left: 50%; bottom: 128px; transform: translateX(-50%); padding: 10px 26px; border-radius: 999px; border: 2px solid rgba(0,255,170,.5); background: rgba(5,9,16,.9); font: 900 44px Orbitron, sans-serif; letter-spacing: .06em; box-shadow: 0 0 40px rgba(0,255,170,.3); }
+
+  /* ---------- Banner ---------- */
+  #banner { width: 1500px; height: 500px; }
+  #banner .scrim { position: absolute; left: 380px; top: 0; width: 1120px; height: 500px; background: linear-gradient(90deg, transparent, rgba(5,7,13,.82) 12%, rgba(5,7,13,.82) 88%, transparent); }
+  #banner .glow.a { width: 700px; height: 420px; left: 360px; top: 40px; background: radial-gradient(circle, rgba(0,255,170,.2), transparent 70%); }
+  #banner .glow.b { width: 520px; height: 420px; left: 1000px; top: 60px; background: radial-gradient(circle, rgba(122,92,255,.22), transparent 70%); }
+  #banner .copy { position: absolute; left: 470px; top: 70px; width: 580px; }
+  .kicker { display: inline-flex; align-items: center; gap: 10px; font: 600 17px "JetBrains Mono", monospace; color: var(--lime); letter-spacing: .08em; padding: 7px 14px; border: 1px solid rgba(204,255,0,.35); border-radius: 999px; background: rgba(10,14,6,.8); }
+  .kicker i { width: 9px; height: 9px; border-radius: 50%; background: var(--green); box-shadow: 0 0 12px var(--green); }
+  .title { margin-top: 20px; font: 900 90px/0.95 Orbitron, sans-serif; letter-spacing: .01em; }
+  .title .grad { display: block; filter: drop-shadow(0 0 26px rgba(0,255,170,.35)); }
+  .sub { margin-top: 18px; font: 500 20px Inter, sans-serif; color: #b9c7dc; }
+  .sub b { color: var(--green); font-weight: 600; }
+
+  .term { position: absolute; left: 1070px; top: 70px; width: 380px; padding: 18px 20px 16px; border-radius: 16px; background: rgba(7,11,20,.88); border: 1px solid rgba(0,255,170,.28); box-shadow: 0 0 50px rgba(0,255,170,.12); font: 500 15px/1.65 "JetBrains Mono", monospace; color: #9fb0c8; }
+  .term .head { display: flex; justify-content: space-between; font-size: 12px; letter-spacing: .12em; color: var(--muted); margin-bottom: 8px; }
+  .term .head span:first-child { color: var(--green); }
+  .term .rate { font: 900 46px Orbitron, sans-serif; color: var(--green); text-shadow: 0 0 20px rgba(0,255,170,.5); }
+  .term .rate small { font: 600 18px Orbitron, sans-serif; color: var(--muted); margin-left: 6px; }
+  .term .k { color: #5d6d84; }
+  .term .z { color: var(--green); font-weight: 700; }
+  .term .ok { color: var(--cyan); }
+  .term .win { margin-top: 6px; padding: 8px 12px; border-radius: 10px; background: rgba(0,255,170,.1); border: 1px solid rgba(0,255,170,.35); color: var(--green); font-weight: 700; }
+
+  .chain { position: absolute; left: 470px; bottom: 44px; display: flex; align-items: center; gap: 10px; }
+  .blk { width: 74px; height: 50px; border-radius: 8px; border: 1px solid rgba(0,255,170,.35); background: rgba(0,255,170,.06); font: 600 11px/1.3 "JetBrains Mono", monospace; color: var(--muted); padding: 7px 8px; }
+  .blk b { display: block; color: var(--text); font-size: 13px; }
+  .blk.new { border-color: var(--green); background: rgba(0,255,170,.16); box-shadow: 0 0 22px rgba(0,255,170,.45); }
+  .blk.new b { color: var(--green); }
+  .link { width: 14px; height: 2px; background: rgba(0,255,170,.4); margin: 0 -6px; }
+  .chain .lbl { margin-left: 14px; font: 600 14px "JetBrains Mono", monospace; color: var(--muted); }
+  .chain .lbl b { color: var(--lime); }
+</style>
+</head>
+<body>
+<div id="avatar" class="art" hidden>
+  <div class="grid"></div>
+  <div class="glow a"></div>
+  <svg class="ring" viewBox="0 0 1000 1000" aria-hidden="true">
+    <defs>
+      <linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00ffaa"/><stop offset=".55" stop-color="#00d4ff"/><stop offset="1" stop-color="#7a5cff"/></linearGradient>
+      <path id="circ" d="M500,500 m-418,0 a418,418 0 1,1 836,0 a418,418 0 1,1 -836,0"/>
+    </defs>
+    <circle cx="500" cy="500" r="452" fill="none" stroke="url(#rg)" stroke-width="6" stroke-dasharray="2 14" stroke-linecap="round" opacity=".55"/>
+    <text font-family="JetBrains Mono, monospace" font-size="27" font-weight="700" letter-spacing="3" fill="#00ffaa" opacity=".42">
+      <textPath href="#circ" id="ringtext"></textPath>
+    </text>
+  </svg>
+  <img class="mark" src="../assets/logo-mark.svg" alt="" />
+</div>
+
+<div id="banner" class="art" hidden>
+  <div class="grid"></div>
+  <div class="rain" id="rain"></div>
+  <div class="scrim"></div>
+  <div class="glow a"></div>
+  <div class="glow b"></div>
+  <div class="copy">
+    <span class="kicker"><i></i>PROOF-OF-WORK · ELYSIUM</span>
+    <h1 class="title">MINE<span class="grad">$VOZZ</span></h1>
+    <p class="sub">Real mining in your browser · <b>21M</b> max · <b>no premine</b></p>
+  </div>
+  <div class="term">
+    <div class="head"><span>● MINING</span><span>8 THREADS</span></div>
+    <div class="rate">1.42<small>MH/s</small></div>
+    <div><span class="k">nonce </span>0x9f3a71c0…e44b07</div>
+    <div><span class="k">hash&nbsp; </span><span class="z">0x000000</span>3f1b9e…</div>
+    <div class="ok">✓ below target — submitting</div>
+    <div class="win">⛏ BLOCK MINED · +50 VOZZ</div>
+  </div>
+  <div class="chain">
+    <div class="blk"><b>#4,812</b>0x0000a1</div><div class="link"></div>
+    <div class="blk"><b>#4,813</b>0x00003c</div><div class="link"></div>
+    <div class="blk"><b>#4,814</b>0x00007e</div><div class="link"></div>
+    <div class="blk new"><b>#4,815</b>+50 VOZZ</div>
+    <span class="lbl">CHAIN ID <b>99901</b> · GAS IN HYPE</span>
+  </div>
+</div>
+
+<script>
+  // Deterministic pseudo-random hex so re-renders are identical.
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
+  const hex = (n) => Array.from({ length: n }, () => "0123456789abcdef"[(rnd() * 16) | 0]).join("");
+
+  const view = new URLSearchParams(location.search).get("view") || "avatar";
+  document.getElementById(view).hidden = false;
+
+  // Avatar: ring of keccak digests, each starting with the zeros a valid solution needs.
+  let ring = "";
+  while (ring.length < 150) ring += "0x0000" + hex(6) + "  ";
+  document.getElementById("ringtext").textContent = ring.slice(0, 148);
+
+  // Banner: hash rain, a few leading-zero "solutions" highlighted.
+  const rows = [];
+  for (let r = 0; r < 30; r++) {
+    let line = "";
+    for (let c = 0; c < 22; c++) {
+      const h = rnd() < 0.04 ? "<b>0x0000" + hex(4) + "</b>" : "0x" + hex(8);
+      line += h + "  ";
+    }
+    rows.push(line);
+  }
+  document.getElementById("rain").innerHTML = rows.join("\n");
+</script>
+</body>
+</html>

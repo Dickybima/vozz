@@ -35,7 +35,8 @@ VOZZ is a proof-of-work token on **Elysium** (Kinetiq's EVM Layer 2 on Hyperliqu
 - `assets/logo.svg` — full logo (mark + wordmark)
 - `assets/logo-mark.svg` — logo mark only (hex GPU chip with a V and a mined block)
 - `favicon.svg` — simplified mark for small sizes
-- `assets/brand/` — logo exports: SVG + PNG mark (512/1024, transparent), full logo (transparent and on dark), 1000×1000 avatar and 1500×500 X banner
+- `assets/brand/vozz-x-avatar.png` (1000×1000) and `vozz-x-header.png` (1500×500) — current X profile picture and header ("MINE $VOZZ", proof-of-work on Elysium). Source: `video/x-brand.html`; re-render with `node video/render-x-brand.js`.
+- `assets/brand/` — logo exports: SVG + PNG mark (512/1024, transparent), full logo (transparent and on dark), and the older 1000×1000 avatar and 1500×500 X banner (still says Robinhood Chain; superseded by the files above)
 - `assets/beta-mining.mp4` / `.webm` + `beta-mining-poster.jpg` — 38s "Beta Mining Gameplay" video, from the earlier simulated beta; no longer linked from the site
 - `video/beta-demo.html` — source of that video (a scripted canvas mock of the beta UI; open it in a browser to preview in real time)
 - `video/render.js` — renders the video frame by frame and encodes it
