@@ -5,6 +5,7 @@
  *   falling back to window.ethereum, and shows a picker. On phones without an injected
  *   wallet it offers "open in wallet app" deep links instead.
  * - Connects, switches to (or adds) the configured Elysium network.
+ * - RPC helpers (read calls, balances) and sendTx(): simulate, send through the wallet, wait.
  * - Reads hasPass(address) and mints the Mining Pass (0.001 HYPE) on the contract from config.js.
  *
  * Exposes window.VozzWallet. Needs config.js to be loaded first. No dependencies.
@@ -174,10 +175,10 @@
   const pad = (addr) => addr.toLowerCase().replace(/^0x/, "").padStart(64, "0");
   const call = (data) => rpc("eth_call", [{ to: NET.passAddress, data }, "latest"]);
 
-  function revertMessage(err) {
+  function revertMessage(err, errors = ERRORS) {
     const raw = (JSON.stringify(err && (err.data || err)) || "") + String(err && err.message);
-    const sel = Object.keys(ERRORS).find((k) => raw.toLowerCase().includes(k));
-    if (sel) return ERRORS[sel];
+    const sel = Object.keys(errors).find((k) => raw.toLowerCase().includes(k));
+    if (sel) return errors[sel];
     if (err && (err.code === 4001 || /reject|denied|cancel/i.test(err.message))) return "Transaction cancelled in your wallet.";
     if (/insufficient funds/i.test(err && err.message)) return `Not enough ${SYMBOL} on ${NET.name} for the mint plus gas.`;
     return (err && (err.shortMessage || err.message)) || "Transaction failed.";
@@ -205,15 +206,28 @@
     if (!passConfigured()) throw new Error("The Mining Pass contract isn't live yet.");
     await ensureChain();
     const from = state.address;
-    const tx = { from, to: NET.passAddress, value: "0x" + PRICE_WEI.toString(16), data: SEL.mint };
     onStatus("checking");
-
     const balance = BigInt(await rpc("eth_getBalance", [from, "latest"]));
     if (balance < PRICE_WEI) throw new Error(`You need at least ${CFG.passPriceEth} ${SYMBOL} (plus gas) on ${NET.name}.`);
+    return sendTx({ to: NET.passAddress, value: "0x" + PRICE_WEI.toString(16), data: SEL.mint }, { onStatus });
+  }
+
+  /**
+   * Sends a transaction from the connected wallet: simulates it first (so contract errors
+   * read nicely), asks the wallet to sign, then waits for the receipt.
+   * `onStatus(stage, info)`: "confirm" (waiting for the wallet) | "pending" (tx hash) | "done".
+   */
+  async function sendTx({ to, data, value = "0x0" }, { onStatus = () => {}, errors = ERRORS } = {}) {
+    await ensureChain();
+    const from = state.address;
+    const tx = { from, to, value, data };
     try {
-      await rpc("eth_call", [tx, "latest"]); // simulate first so contract errors read nicely
+      await rpc("eth_call", [tx, "latest"]);
+      // Estimate ourselves and add 25% headroom: some estimators run a little short.
+      const est = BigInt(await rpc("eth_estimateGas", [tx]));
+      tx.gas = "0x" + ((est * 125n) / 100n).toString(16);
     } catch (err) {
-      throw new Error(revertMessage(err));
+      throw new Error(revertMessage(err, errors));
     }
 
     onStatus("confirm");
@@ -221,7 +235,7 @@
     try {
       hash = await state.provider.request({ method: "eth_sendTransaction", params: [tx] });
     } catch (err) {
-      throw new Error(revertMessage(err));
+      throw new Error(revertMessage(err, errors));
     }
     onStatus("pending", hash);
 
@@ -385,6 +399,9 @@
     passStats,
     mintPass,
     passConfigured,
+    rpc,
+    sendTx,
+    symbol: SYMBOL,
     short,
     explorerTx: (h) => `${NET.explorerUrl}/${NET.txPath || "tx"}/${h}`,
     explorerAddress: (a) => `${NET.explorerUrl}/address/${a}`,

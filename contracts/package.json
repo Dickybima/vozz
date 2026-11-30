@@ -5,8 +5,10 @@
   "scripts": {
     "build": "node scripts/compile.mjs",
     "test": "node --test test/*.test.mjs",
-    "deploy:testnet": "node scripts/deploy.mjs testnet",
-    "deploy:mainnet": "node scripts/deploy.mjs mainnet"
+    "deploy:token:testnet": "node scripts/deploy-token.mjs testnet",
+    "deploy:token:mainnet": "node scripts/deploy-token.mjs mainnet",
+    "deploy:pass:testnet": "node scripts/deploy.mjs testnet",
+    "deploy:pass:mainnet": "node scripts/deploy.mjs mainnet"
   },
   "dependencies": {
     "@openzeppelin/contracts": "5.0.2",

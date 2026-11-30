@@ -1,8 +1,8 @@
 /*
  * Deploys VozzMiningPass to Elysium and writes its address into ../config.js.
  *
- *   PRIVATE_KEY=0x... npm run deploy:testnet
- *   PRIVATE_KEY=0x... OWNER=0xYourSafe npm run deploy:mainnet
+ *   PRIVATE_KEY=0x... npm run deploy:pass:testnet
+ *   PRIVATE_KEY=0x... OWNER=0xYourSafe npm run deploy:pass:mainnet
  *
  * Mint payments are forwarded on every mint to PAYOUT (default: the VOZZ treasury below).
  *
@@ -56,7 +56,7 @@ console.log(`Deployer: ${wallet.address} (${ethers.formatEther(await provider.ge
 console.log(`Owner:    ${owner}`);
 console.log(`Payout:   ${payout}`);
 
-const { abi, bytecode } = compile();
+const { abi, bytecode } = compile("VozzMiningPass");
 const contract = await new ethers.ContractFactory(abi, bytecode, wallet).deploy(owner, payout);
 console.log(`Deploying… tx ${contract.deploymentTransaction().hash}`);
 await contract.waitForDeployment();
@@ -66,7 +66,7 @@ console.log(`Explorer: ${net.explorerUrl}/address/${address}`);
 
 // Write the address into config.js under this network.
 const src = fs.readFileSync(CONFIG, "utf8");
-const block = new RegExp(`(${network}:\\s*\\{[^}]*?passAddress:\\s*")[^"]*(")`);
+const block = new RegExp(`(${network}:\\s*\\{[\\s\\S]*?passAddress:\\s*")[^"]*(")`);
 if (!block.test(src)) throw new Error(`Couldn't find ${network}.passAddress in config.js — set it by hand.`);
 fs.writeFileSync(CONFIG, src.replace(block, `$1${address}$2`));
 console.log(`Updated config.js (${network}.passAddress). Set network: "${network}" there to use it.`);

@@ -1,4 +1,25 @@
-# VOZZ Mining Pass contract
+# VOZZ contracts
+
+## VozzToken — the mineable $VOZZ token
+
+`src/VozzToken.sol` is an ERC-20 (OpenZeppelin 5.0.2) where every token is mined by proof-of-work. It has no owner, no admin functions and no premine.
+
+- **Mining:** `mint(nonce)` succeeds when `uint256(keccak256(abi.encodePacked(challenge, msg.sender, nonce))) <= currentTarget()`. The reward goes to `msg.sender`, and a new `challenge` is derived from the winning digest and the previous block hash.
+- **Reward:** 50 VOZZ, halving every 210,000 solutions; capped at 21,000,000 VOZZ (`MiningFinished` after that).
+- **Difficulty:** after each solution the target moves 1/8 of the way toward one solution per `TARGET_TIME` (60 s). `currentTarget()` doubles for every 4 × `TARGET_TIME` without a solution (up to `MAX_TARGET` = 2^240), so a too-high difficulty recovers on its own.
+- **Reads:** `miningState()` returns `(challenge, currentTarget, reward, solutions, lastSolveTime, totalSupply)` in one call; `digestOf(miner, nonce)` hashes exactly like `mint`.
+- **Errors:** `InvalidSolution` (wrong or stale nonce, or a nonce found for another address), `MiningFinished`, `BadTarget` (constructor).
+
+Deploy (writes `tokenAddress` into `../config.js`; the deployer only pays gas):
+
+```bash
+PRIVATE_KEY=0x... npm run deploy:token:testnet
+PRIVATE_KEY=0x... npm run deploy:token:mainnet
+```
+
+`INITIAL_HASHES` (default `268435456`, i.e. 2^28) sets the expected hashes per block at launch, and `RPC_URL` overrides the RPC from `../config.js`.
+
+## VozzMiningPass (on hold)
 
 `src/VozzMiningPass.sol` is an ERC-721 NFT intended to unlock mining in the game (`play/`).
 
@@ -12,25 +33,25 @@
 
 Built on OpenZeppelin Contracts 5.0.2 and compiled with solc 0.8.26 (optimizer on, `shanghai` EVM target).
 
-## Setup
+### Setup
 
 ```bash
 cd contracts
 npm install
-npm run build   # compile -> build/VozzMiningPass.json
-npm test        # 8 tests on a local in-process chain
+npm run build   # compile -> build/VozzToken.json, build/VozzMiningPass.json
+npm test        # 13 tests on a local in-process chain (token tests mine with ../miner/keccak-miner.js)
 ```
 
-## Deploy
+### Deploy (Mining Pass)
 
 You need a deployer wallet with a little HYPE on the target network for gas. **Deploy to testnet first**, try the full mint flow, then deploy to mainnet.
 
 ```bash
 # Elysium Testnet (chain ID 99801) — get test HYPE from Kinetiq's Elysium testnet faucet
-PRIVATE_KEY=0x... npm run deploy:testnet
+PRIVATE_KEY=0x... npm run deploy:pass:testnet
 
 # Elysium mainnet (chain ID 99901)
-PRIVATE_KEY=0x... OWNER=0xYourOwnerOrSafe npm run deploy:mainnet
+PRIVATE_KEY=0x... OWNER=0xYourOwnerOrSafe npm run deploy:pass:mainnet
 ```
 
 - `PAYOUT` is where every mint payment goes. It defaults to `0xC7AdA4182aA21A8840Dc0bC732a36B2D32A2dDA1`, so you only need to set it to use a different address.
@@ -42,11 +63,11 @@ After deploying, set `network` in `../config.js` to the network you want the sit
 
 Never commit a private key. Pass it through the environment only, and use a fresh deployer wallet that holds just enough HYPE for gas.
 
-## Revenue
+### Revenue
 
 There is nothing to withdraw: each mint sends its 0.001 HYPE straight to the payout address. To send future mint payments elsewhere, call `setPayout(<address>)` from the owner wallet. You can do that, for example, from the contract's "Write contract" tab on the block explorer once the source is verified. Make sure the payout address can receive HYPE: a normal wallet or a Safe works. If it can't, mints will revert with `PayoutFailed`.
 
-## Before mainnet
+### Before mainnet
 
 - Verify the contract source on the Elysium explorer so players can read it.
 - Double-check the network settings in `../config.js` against Kinetiq's official Elysium docs.
