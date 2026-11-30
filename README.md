@@ -20,7 +20,9 @@ $VOZZ launches on **Montra** (montramarkets.xyz) on **Elysium**, Kinetiq's EVM L
 ## Launch checklist
 
 1. Launch $VOZZ on Montra (montramarkets.xyz/launch) with HYPE as the pair. Use the creator's first buy for the VOZZ you want to give to miners.
-2. Deploy the mining pool against that token. This needs a deployer wallet with a little HYPE on Elysium, and the deployer gets no rights:
+2. Deploy the mining pool against that token. **Easiest:** open `/deploy/` on the site (www.vozz.fun/deploy/), connect the wallet, paste the token address, click **Deploy pool**, then **Kirim ke pool** to fund it. Every transaction is signed in the wallet and no private key is typed anywhere. The page deploys `deploy/vozz-miner-bytecode.js`, which `npm run export:web` regenerates from `src/VozzMiner.sol`.
+
+   **From a terminal instead:** This needs a deployer wallet with a little HYPE on Elysium, and the deployer gets no rights:
    ```bash
    cd contracts && npm install
    VOZZ_TOKEN=0x<your Montra token> PRIVATE_KEY=0x... npm run deploy:miner:mainnet

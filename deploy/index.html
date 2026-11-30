@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Deploy VOZZ Mining Pool</title>
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#05070d" />
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../style.css" />
+  <style>
+    .dp { max-width: 760px; margin: 0 auto; padding: 40px 16px 80px; }
+    .dp h1 { font-family: var(--font-display); font-size: clamp(1.6rem, 5vw, 2.4rem); margin: 18px 0 8px; }
+    .dp .lead { color: var(--muted); margin-bottom: 28px; }
+    .step { padding: 22px; margin-bottom: 16px; border-radius: 16px; background: rgba(7, 11, 20, 0.88); border: 1px solid rgba(255, 255, 255, 0.07); }
+    .step.active { border-color: var(--border); box-shadow: 0 0 40px rgba(0, 255, 170, 0.08); }
+    .step.done { border-color: rgba(0, 255, 170, 0.45); }
+    .step h2 { display: flex; align-items: center; gap: 12px; font-family: var(--font-display); font-size: 1.05rem; margin-bottom: 10px; }
+    .step h2 .n { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: rgba(0, 255, 170, 0.1); color: var(--green); font-size: 0.9rem; flex: none; }
+    .step.done h2 .n { background: var(--green); color: #02110b; }
+    .step p, .step li { color: var(--muted); font-size: 0.93rem; }
+    .step ul { padding-left: 20px; margin: 6px 0 12px; display: grid; gap: 4px; }
+    .field { display: grid; gap: 6px; margin: 14px 0; }
+    .field label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+    .field input, .field select {
+      width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(0, 0, 0, 0.35); color: var(--text); font: 0.95rem var(--font-mono);
+    }
+    .field input:focus, .field select:focus { outline: none; border-color: var(--green); }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .row .field { flex: 1; min-width: 200px; margin: 0; }
+    .info { margin-top: 12px; padding: 12px 14px; border-radius: 10px; background: rgba(0, 0, 0, 0.3); font: 0.85rem/1.7 var(--font-mono); color: #b9c7dc; overflow-wrap: anywhere; }
+    .info b { color: var(--green); font-weight: 600; }
+    .msg { min-height: 1.4em; margin-top: 10px; font: 0.85rem var(--font-mono); color: var(--muted); overflow-wrap: anywhere; }
+    .msg.err { color: var(--magenta); }
+    .msg.ok { color: var(--green); }
+    .warn { margin: 12px 0; padding: 10px 14px; border-radius: 10px; border: 1px solid rgba(255, 176, 32, 0.4); background: rgba(255, 176, 32, 0.08); color: var(--amber); font-size: 0.88rem; }
+    .check { display: flex; gap: 10px; align-items: flex-start; font-size: 0.9rem; color: var(--text); margin: 10px 0; }
+    .check input { margin-top: 4px; accent-color: var(--green); }
+    .btn[disabled] { opacity: 0.45; cursor: not-allowed; }
+    .copy { background: none; border: 1px solid var(--border); color: var(--green); border-radius: 8px; padding: 6px 12px; font: 600 0.8rem var(--font-mono); cursor: pointer; }
+    a { color: var(--cyan); }
+  </style>
+</head>
+<body>
+  <div class="bg-vignette" aria-hidden="true"></div>
+
+  <header class="nav">
+    <a href="../" class="logo" aria-label="VOZZ home"><img src="../assets/logo.svg" alt="VOZZ" width="123" height="40" /></a>
+    <nav class="nav-links">
+      <button type="button" class="btn btn-small" id="wallet-btn">Connect Wallet</button>
+    </nav>
+  </header>
+
+  <main class="dp">
+    <h1>Deploy Mining Pool</h1>
+    <p class="lead">Halaman ini men-deploy kontrak <code>VozzMiner</code> untuk token $VOZZ kamu di <strong id="net-name">Elysium</strong>, lalu mengisinya dengan VOZZ. Semua transaksi ditandatangani di wallet kamu &mdash; private key tidak pernah diketik di sini.</p>
+
+    <section class="step active" id="s1">
+      <h2><span class="n">1</span> Connect wallet</h2>
+      <p>Pakai wallet yang punya sedikit HYPE di Elysium untuk gas (deploy biasanya jauh di bawah 0.01 HYPE). Wallet ini tidak mendapat hak apa pun atas pool.</p>
+      <div class="row" style="margin-top:12px">
+        <button type="button" class="btn btn-primary btn-small" id="connect-btn">Connect Wallet</button>
+      </div>
+      <div class="info" id="wallet-info" hidden></div>
+    </section>
+
+    <section class="step" id="s2">
+      <h2><span class="n">2</span> Alamat token $VOZZ dari Montra</h2>
+      <div class="field">
+        <label for="token">Token address</label>
+        <input id="token" placeholder="0x…" autocomplete="off" spellcheck="false" />
+      </div>
+      <button type="button" class="btn btn-small" id="check-btn">Cek token</button>
+      <div class="info" id="token-info" hidden></div>
+      <p class="msg" id="token-msg"></p>
+    </section>
+
+    <section class="step" id="s3">
+      <h2><span class="n">3</span> Deploy pool</h2>
+      <div class="field">
+        <label for="difficulty">Difficulty awal</label>
+        <select id="difficulty">
+          <option value="50000000">Penambang awal sedikit (~50 juta hash per blok)</option>
+          <option value="268435456" selected>Standar (~268 juta hash per blok)</option>
+          <option value="1000000000">Penambang awal banyak (~1 miliar hash per blok)</option>
+        </select>
+      </div>
+      <p>Difficulty menyesuaikan sendiri setelah setiap blok (target ~1 menit). Hadiah per blok: <b style="color:var(--text)">0.0002% dari isi pool</b>.</p>
+      <div class="row" style="margin-top:14px">
+        <button type="button" class="btn btn-primary btn-small" id="deploy-btn" disabled>Deploy pool</button>
+      </div>
+      <p class="msg" id="deploy-msg"></p>
+      <div class="info" id="pool-info" hidden></div>
+    </section>
+
+    <section class="step" id="s4">
+      <h2><span class="n">4</span> Isi pool dengan VOZZ</h2>
+      <div class="field">
+        <label for="pool">Alamat pool</label>
+        <input id="pool" placeholder="0x… (otomatis terisi setelah deploy)" autocomplete="off" spellcheck="false" />
+      </div>
+      <div class="row">
+        <div class="field">
+          <label for="amount">Jumlah VOZZ</label>
+          <input id="amount" placeholder="contoh: 100000000" inputmode="decimal" autocomplete="off" />
+        </div>
+        <button type="button" class="copy" id="max-btn" style="align-self:flex-end;margin-bottom:6px">MAX</button>
+      </div>
+      <div class="warn">VOZZ yang dikirim ke pool <b>tidak bisa ditarik kembali</b> oleh siapa pun &mdash; hanya keluar sebagai hadiah mining. Kalau ragu, kirim sedikit dulu untuk tes.</div>
+      <label class="check"><input type="checkbox" id="agree" /> Saya paham VOZZ ini permanen untuk penambang.</label>
+      <button type="button" class="btn btn-primary btn-small" id="fund-btn" disabled>Kirim ke pool</button>
+      <p class="msg" id="fund-msg"></p>
+    </section>
+
+    <section class="step" id="s5">
+      <h2><span class="n">5</span> Aktifkan di website</h2>
+      <p>Kirim dua alamat ini ke Claude (atau isi di <code>config.js</code>) supaya www.vozz.fun mulai mining:</p>
+      <div class="info" id="final-info">Belum ada &mdash; selesaikan langkah 2&ndash;3 dulu.</div>
+      <div class="row" style="margin-top:12px"><button type="button" class="copy" id="copy-final">Copy</button></div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="alert" aria-live="assertive"></div>
+
+  <script src="../config.js"></script>
+  <script src="../wallet.js"></script>
+  <script src="vozz-miner-bytecode.js"></script>
+  <script src="deploy.js"></script>
+</body>
+</html>
