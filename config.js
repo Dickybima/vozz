@@ -27,9 +27,9 @@ window.VOZZ_CONFIG = Object.assign(
         rpcUrl: "https://rpc.elysium.kinetiq.xyz",
         explorerUrl: "https://elysium.kinetiq.xyz/explorer",
         txPath: "transaction",
-        tokenAddress: "",
+        tokenAddress: "0xCA530866b2CcE774e4F78db34dE74442004cA685", // official $VOZZ (Montra launch)
         minerAddress: "",
-        buyUrl: "https://montramarkets.xyz/",
+        buyUrl: "https://montramarkets.xyz/token/0xCA530866b2CcE774e4F78db34dE74442004cA685",
         passAddress: "",
       },
       testnet: {

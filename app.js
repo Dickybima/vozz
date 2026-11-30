@@ -60,9 +60,20 @@
 
   if (NET.buyUrl) ["buy-link", "nav-buy"].forEach((id) => ($(id).href = NET.buyUrl));
   const isAddr = (a) => /^0x[0-9a-fA-F]{40}$/.test(a || "");
-  if (isAddr(M.tokenAddress)) {
+  const tokenLive = isAddr(M.tokenAddress);
+  if (tokenLive) {
     $("token-addr").textContent = M.tokenAddress;
-    if (NET.explorerUrl) $("token-link").href = W.explorerAddress(M.tokenAddress);
+    $("token-link").href = NET.buyUrl || (NET.explorerUrl ? W.explorerAddress(M.tokenAddress) : "#");
+    // Official contract address in the hero, with a copy button.
+    $("hero-ca").hidden = false;
+    $("hero-ca-addr").textContent = M.tokenAddress;
+    $("hero-ca-copy").addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(M.tokenAddress); toast("$VOZZ contract address copied ✓"); } catch { toast(M.tokenAddress); }
+    });
+    // Live total supply even before the mining pool exists.
+    W.rpc("eth_call", [{ to: M.tokenAddress, data: "0x18160ddd" }, "latest"])
+      .then((s) => ($("tk-supply").textContent = fmt(BigInt(s), 0)))
+      .catch(() => {});
   }
   if (isAddr(M.minerAddress)) {
     $("miner-addr").textContent = M.minerAddress;
@@ -70,7 +81,9 @@
   }
   if (!M.configured) {
     notice.hidden = false;
-    notice.textContent = `The VOZZ mining pool isn't live on ${NET.name} yet. Mining opens as soon as $VOZZ launches on Montra and the pool is funded.`;
+    notice.textContent = tokenLive
+      ? `$VOZZ is live on Montra. Mining opens as soon as the mining pool is deployed and funded.`
+      : `The VOZZ mining pool isn't live on ${NET.name} yet. Mining opens as soon as $VOZZ launches on Montra and the pool is funded.`;
   }
 
   /* ---------- Render ---------- */
@@ -82,7 +95,7 @@
     walletBtn.classList.toggle("btn-addr", connected);
     $("miner-wallet").textContent = connected ? `${st.info ? st.info.name + " · " : ""}${W.short(st.address)}` : "No wallet connected";
 
-    const state = !M.configured ? "Waiting for launch" : s.submitting ? "Submitting block…" : s.running ? "Mining" : "Idle";
+    const state = !M.configured ? (tokenLive ? "Waiting for mining pool" : "Waiting for launch") : s.submitting ? "Submitting block…" : s.running ? "Mining" : "Idle";
     $("miner-state").textContent = state;
     $("miner-dot").className = "miner-dot" + (s.submitting ? " busy" : s.running ? " on" : "");
     mineBtn.disabled = !M.configured;

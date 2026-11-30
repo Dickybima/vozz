@@ -495,6 +495,21 @@ code {
 }
 .buy-link:hover { color: var(--green); }
 .nav-links a.nav-buy { color: var(--green); font-weight: 600; }
+.hero-ca {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  margin-top: 14px;
+  padding: 7px 7px 7px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: rgba(5, 9, 16, 0.88);
+}
+.hero-ca-label { flex: none; font: 600 0.75rem var(--font-mono); color: var(--lime); text-transform: uppercase; letter-spacing: 0.06em; }
+.hero-ca-addr { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.85rem; color: var(--text); user-select: all; }
+.hero-ca-copy { flex: none; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--green); background: rgba(0, 255, 170, 0.08); color: var(--green); font: 600 0.78rem var(--font-mono); cursor: pointer; }
+.hero-ca-copy:hover { background: var(--green); color: #02110b; }
 .token-contract { margin-top: 18px; color: var(--muted); font-size: 0.9rem; overflow-wrap: anywhere; }
 .token-contract a { text-decoration: none; }
 
