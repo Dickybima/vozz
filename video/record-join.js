@@ -29,7 +29,7 @@ record(
     },
   },
   async ({ page, wait, cap, card, start, stop, moveTo, click }) => {
-    await card(`<div><img src="/assets/logo-mark.svg"><h1>HOW TO JOIN THE<br><em>VOZZ WAITLIST</em></h1><p>4 quick missions + your Robinhood Chain wallet</p><p class="k">vozz · Robinhood Chain</p></div>`);
+    await card(`<div><img src="/assets/logo-mark.svg"><h1>HOW TO JOIN THE<br><em>VOZZ WAITLIST</em></h1><p>4 quick missions + your Elysium wallet</p><p class="k">vozz · Elysium</p></div>`);
     await start();
     await wait(3200);
     await card("");
@@ -56,7 +56,7 @@ record(
       await wait(700);
     }
 
-    await cap("STEP 6", "Paste your Robinhood Chain wallet address", "Any EVM address (0x…) — or use Connect wallet");
+    await cap("STEP 6", "Paste your Elysium wallet address", "Any EVM address (0x…) — or use Connect wallet");
     // Stand in for the viewer's clipboard (headless Chromium has no real one).
     await page.evaluate((a) => { navigator.clipboard.readText = async () => a; }, DEMO_WALLET);
     await page.evaluate(() => document.getElementById("address-submit").scrollIntoView({ block: "end", behavior: "smooth" }));

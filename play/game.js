@@ -6,7 +6,7 @@
  * 10 seconds. Mine in a pool (steady share of every block) or solo (win whole blocks).
  *
  * Everything runs client-side; progress is saved to localStorage. Nothing here touches
- * Robinhood Chain yet — the chain lane is a simulation of how mining will look.
+ * Elysium yet — the chain lane is a simulation of how mining will look.
  */
 (() => {
   /* ---------- Config ---------- */
@@ -548,10 +548,10 @@
     const chip = $("wallet-chip");
     chip.classList.toggle("unlinked", !S.wallet);
     chip.textContent = S.wallet ? "◆ " + short(S.wallet) : "Link wallet";
-    chip.title = S.wallet ? "Robinhood Chain address from your waitlist signup" : "Join the waitlist to link your Robinhood Chain address";
+    chip.title = S.wallet ? "Elysium address from your waitlist signup" : "Join the waitlist to link your Elysium address";
   }
   $("wallet-chip").addEventListener("click", () => {
-    if (S.wallet) toast("Linked Robinhood Chain address from your waitlist signup");
+    if (S.wallet) toast("Linked Elysium address from your waitlist signup");
     else window.location.href = "../#join";
   });
 
@@ -742,7 +742,7 @@
     if (away > 30) offlineEarnings(away);
   } else {
     log(`Rig online with a starter ${S.starter}`, "muted");
-    if (S.wallet) log(`Linked wallet ${short(S.wallet)} · Robinhood Chain`, "c-green");
+    if (S.wallet) log(`Linked wallet ${short(S.wallet)} · Elysium`, "c-green");
   }
   if (!S.seenWelcome) showWelcome();
   save();

@@ -8,7 +8,7 @@ import {Strings} from "@openzeppelin/contracts/utils/Strings.sol";
 
 /// @title VOZZ Mining Pass
 /// @notice ERC-721 pass that unlocks mining in the VOZZ game. One mint per wallet,
-///         fixed price of 0.001 ETH, forwarded straight to the payout address on every
+///         fixed price of 0.001 HYPE, forwarded straight to the payout address on every
 ///         mint. Artwork and metadata are generated fully on-chain.
 contract VozzMiningPass is ERC721, Ownable {
     using Strings for uint256;
@@ -34,7 +34,7 @@ contract VozzMiningPass is ERC721, Ownable {
         _setPayout(payout_);
     }
 
-    /// @notice Mint one Mining Pass to the caller for exactly 0.001 ETH.
+    /// @notice Mint one Mining Pass to the caller for exactly 0.001 HYPE.
     function mint() external payable returns (uint256 tokenId) {
         if (!mintOpen) revert MintClosed();
         if (msg.value != PRICE) revert WrongPrice();
@@ -68,8 +68,8 @@ contract VozzMiningPass is ERC721, Ownable {
         emit PayoutSet(newPayout);
     }
 
-    /// @notice Recover any ETH left in the contract (mints forward payment immediately,
-    ///         so this is only for ETH sent here some other way).
+    /// @notice Recover any HYPE left in the contract (mints forward payment immediately,
+    ///         so this is only for HYPE sent here some other way).
     function withdraw(address payable to) external onlyOwner {
         uint256 amount = address(this).balance;
         (bool ok, ) = to.call{value: amount}("");
@@ -82,7 +82,7 @@ contract VozzMiningPass is ERC721, Ownable {
         string memory id = tokenId.toString();
         string memory json = string.concat(
             '{"name":"VOZZ Mining Pass #', id,
-            '","description":"Unlocks mining in VOZZ, the GPU mining game on Robinhood Chain.",',
+            '","description":"Unlocks mining in VOZZ, the GPU mining game on Elysium.",',
             '"attributes":[{"trait_type":"Type","value":"Mining Pass"}],',
             '"image":"data:image/svg+xml;base64,', Base64.encode(bytes(_svg(id))), '"}'
         );

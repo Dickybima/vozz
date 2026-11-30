@@ -4,8 +4,8 @@
  * - Finds installed wallets via EIP-6963 (MetaMask, Rabby, Coinbase Wallet, OKX, …),
  *   falling back to window.ethereum, and shows a picker. On phones without an injected
  *   wallet it offers "open in wallet app" deep links instead.
- * - Connects, switches to (or adds) the configured Robinhood Chain network.
- * - Reads hasPass(address) and mints the Mining Pass (0.001 ETH) on the contract from config.js.
+ * - Connects, switches to (or adds) the configured Elysium network.
+ * - Reads hasPass(address) and mints the Mining Pass (0.001 HYPE) on the contract from config.js.
  *
  * Exposes window.VozzWallet. Needs config.js to be loaded first. No dependencies.
  */
@@ -13,6 +13,7 @@
   const CFG = window.VOZZ_CONFIG;
   const NET = CFG.networks[CFG.network];
   const CHAIN_HEX = "0x" + NET.chainId.toString(16);
+  const SYMBOL = (NET.currency && NET.currency.symbol) || "HYPE";
   const PRICE_WEI = BigInt(Math.round(parseFloat(CFG.passPriceEth) * 1e6)) * 10n ** 12n;
   const STORE_KEY = "vozz-wallet";
 
@@ -23,7 +24,7 @@
     totalSupply: "0x18160ddd",
   };
   const ERRORS = {
-    "0xf7760f25": "The mint price must be exactly " + CFG.passPriceEth + " ETH.",
+    "0xf7760f25": "The mint price must be exactly " + CFG.passPriceEth + " " + SYMBOL + ".",
     "0x6fea4950": "This wallet already has a Mining Pass.",
     "0x589ed34b": "Minting is closed right now.",
   };
@@ -116,9 +117,9 @@
           params: [{
             chainId: CHAIN_HEX,
             chainName: NET.name,
-            nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 },
+            nativeCurrency: NET.currency || { name: "HYPE", symbol: "HYPE", decimals: 18 },
             rpcUrls: [NET.rpcUrl],
-            blockExplorerUrls: [NET.explorerUrl],
+            ...(NET.explorerUrl ? { blockExplorerUrls: [NET.explorerUrl] } : {}),
           }],
         });
       }
@@ -178,7 +179,7 @@
     const sel = Object.keys(ERRORS).find((k) => raw.toLowerCase().includes(k));
     if (sel) return ERRORS[sel];
     if (err && (err.code === 4001 || /reject|denied|cancel/i.test(err.message))) return "Transaction cancelled in your wallet.";
-    if (/insufficient funds/i.test(err && err.message)) return `Not enough ETH on ${NET.name} for the mint plus gas.`;
+    if (/insufficient funds/i.test(err && err.message)) return `Not enough ${SYMBOL} on ${NET.name} for the mint plus gas.`;
     return (err && (err.shortMessage || err.message)) || "Transaction failed.";
   }
 
@@ -208,7 +209,7 @@
     onStatus("checking");
 
     const balance = BigInt(await rpc("eth_getBalance", [from, "latest"]));
-    if (balance < PRICE_WEI) throw new Error(`You need at least ${CFG.passPriceEth} ETH (plus gas) on ${NET.name}.`);
+    if (balance < PRICE_WEI) throw new Error(`You need at least ${CFG.passPriceEth} ${SYMBOL} (plus gas) on ${NET.name}.`);
     try {
       await rpc("eth_call", [tx, "latest"]); // simulate first so contract errors read nicely
     } catch (err) {

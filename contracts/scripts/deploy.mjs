@@ -1,12 +1,12 @@
 /*
- * Deploys VozzMiningPass to Robinhood Chain and writes its address into ../config.js.
+ * Deploys VozzMiningPass to Elysium and writes its address into ../config.js.
  *
  *   PRIVATE_KEY=0x... npm run deploy:testnet
  *   PRIVATE_KEY=0x... OWNER=0xYourSafe npm run deploy:mainnet
  *
  * Mint payments are forwarded on every mint to PAYOUT (default: the VOZZ treasury below).
  *
- * Env: PRIVATE_KEY (required, the deployer, needs a little ETH for gas),
+ * Env: PRIVATE_KEY (required, the deployer, needs a little HYPE for gas),
  *      OWNER (optional, who can change the payout / pause minting; defaults to the deployer),
  *      PAYOUT (optional, where mint payments go; defaults to DEFAULT_PAYOUT),
  *      RPC_URL (optional, overrides the RPC from config.js).
@@ -35,6 +35,10 @@ if (!process.env.PRIVATE_KEY) {
   process.exit(1);
 }
 
+if (!(process.env.RPC_URL || net.rpcUrl)) {
+  console.error(`No RPC URL for ${net.name}: set rpcUrl in ../config.js or pass RPC_URL.`);
+  process.exit(1);
+}
 const provider = new ethers.JsonRpcProvider(process.env.RPC_URL || net.rpcUrl);
 const { chainId } = await provider.getNetwork();
 if (Number(chainId) !== net.chainId) {
@@ -48,7 +52,7 @@ const payout = process.env.PAYOUT || DEFAULT_PAYOUT;
 if (!ethers.isAddress(owner)) throw new Error("OWNER is not a valid address");
 if (!ethers.isAddress(payout)) throw new Error("PAYOUT is not a valid address");
 console.log(`Network:  ${net.name} (${net.chainId})`);
-console.log(`Deployer: ${wallet.address} (${ethers.formatEther(await provider.getBalance(wallet.address))} ETH)`);
+console.log(`Deployer: ${wallet.address} (${ethers.formatEther(await provider.getBalance(wallet.address))} HYPE)`);
 console.log(`Owner:    ${owner}`);
 console.log(`Payout:   ${payout}`);
 

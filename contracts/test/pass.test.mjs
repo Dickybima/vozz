@@ -9,7 +9,7 @@ const { abi, bytecode } = compile();
 const PRICE = ethers.parseEther("0.001");
 
 async function setup() {
-  const g = ganache.provider({ logging: { quiet: true }, chain: { chainId: 46630, hardfork: "shanghai", vmErrorsOnRPCResponse: true }, wallet: { totalAccounts: 3 } });
+  const g = ganache.provider({ logging: { quiet: true }, chain: { chainId: 99801, hardfork: "shanghai", vmErrorsOnRPCResponse: true }, wallet: { totalAccounts: 3 } });
   const provider = new ethers.BrowserProvider(g);
   const [owner, alice, bob] = await Promise.all([0, 1, 2].map((i) => provider.getSigner(i)));
   const factory = new ethers.ContractFactory(abi, bytecode, owner);
@@ -37,7 +37,7 @@ async function revertName({ g, pass }, signer, method, args = [], value = 0n) {
   return null;
 }
 
-test("mints one pass for exactly 0.001 ETH", async () => {
+test("mints one pass for exactly 0.001 HYPE", async () => {
   const { pass, alice } = await setup();
   const addr = await alice.getAddress();
   assert.equal(await pass.hasPass(addr), false);
@@ -89,7 +89,7 @@ test("only the owner can change the payout address, and never to zero", async ()
   assert.equal(await provider.getBalance(next), PRICE);
 });
 
-test("only the owner can withdraw stray ETH", async () => {
+test("only the owner can withdraw stray HYPE", async () => {
   const ctx = await setup();
   const target = ethers.Wallet.createRandom().address;
   assert.equal(await revertName(ctx, ctx.alice, "withdraw", [target]), "OwnableUnauthorizedAccount");

@@ -37,7 +37,7 @@ const DEMO_SAVE = {
 const scenario = async ({ page, wait, cap, card, start, stop, moveTo, click, slide }) => {
   const tab = (name) => click(`.tab[data-tab="${name}"]`);
 
-  await card(`<div><img src="/assets/logo-mark.svg"><h1>VOZZ BETA<br><em>MINING GAMEPLAY</em></h1><p>Build · Overclock · Mine blocks on Robinhood Chain</p><p class="k">Play free in your browser</p></div>`);
+  await card(`<div><img src="/assets/logo-mark.svg"><h1>VOZZ BETA<br><em>MINING GAMEPLAY</em></h1><p>Build · Overclock · Mine blocks on Elysium</p><p class="k">Play free in your browser</p></div>`);
   await start();
   await wait(3200);
   await card("");

@@ -8,7 +8,7 @@
  * Signups are stored in localStorage by default. To collect them on a server,
  * set WAITLIST_ENDPOINT to a URL that accepts a JSON POST: { wallet, chainId, ref, tasks }.
  *
- * VOZZ runs on Robinhood Chain (an EVM Layer 2), so wallets are 0x addresses. Network
+ * VOZZ runs on Elysium (Kinetiq's EVM Layer 2), so wallets are 0x addresses. Network
  * settings live in config.js; wallet connection is handled by wallet.js.
  */
 (() => {
@@ -309,7 +309,7 @@
     walletInput.focus();
   });
 
-  // Optional: pick a wallet, connect it on Robinhood Chain and fill in its address.
+  // Optional: pick a wallet, connect it on Elysium and fill in its address.
   $("add-chain-btn").addEventListener("click", async () => {
     const st = await window.VozzWallet.pick();
     if (!st || !st.address) return;
@@ -333,7 +333,7 @@
       return;
     }
     if (!isWallet(wallet)) {
-      addressError("✗ Enter a valid Robinhood Chain (EVM) address: 0x + 40 hex characters.");
+      addressError("✗ Enter a valid Elysium (EVM) address: 0x + 40 hex characters.");
       walletInput.focus();
       return;
     }

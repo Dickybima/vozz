@@ -418,8 +418,8 @@
       ctx.beginPath(); ctx.moveTo(0, H / 2 + 120 + s / 2); ctx.lineTo(W, H / 2 + 120 + s / 2); ctx.stroke(); ctx.setLineDash([]);
       const a = slam(t, S.chain[0], 0.16), b = slam(t, S.chain[0] + B * 2, 0.16);
       text("BUILT ON", W / 2, 220, { size: 90, color: "#e6f1ff", glow: LI, scale: a.scale, alpha: a.alpha, blur: 30, track: 12 });
-      text("ROBINHOOD CHAIN", W / 2, 360, { size: 140, color: LI, glow: LI, scale: b.scale, alpha: b.alpha, blur: 60, split: 8 * b.hit });
-      text("ETHEREUM L2 · CHAIN ID 4663", W / 2, H - 120, { size: 40, font: MONO, weight: 700, color: "#9fb0c8", alpha: seg(lt, BAR, BAR + 0.4), blur: 0, track: 6 });
+      text("ELYSIUM", W / 2, 360, { size: 140, color: LI, glow: LI, scale: b.scale, alpha: b.alpha, blur: 60, split: 8 * b.hit });
+      text("HYPERLIQUID L2 · CHAIN ID 99901", W / 2, H - 120, { size: 40, font: MONO, weight: 700, color: "#9fb0c8", alpha: seg(lt, BAR, BAR + 0.4), blur: 0, track: 6 });
       flash(t, S.chain[0], 0.6, "204,255,0");
       overlays(t);
     }

@@ -673,7 +673,7 @@ body {
 .video-foot .btn { flex: none; }
 .video-actions { display: flex; gap: 10px; flex: none; }
 
-/* ---------- Robinhood Chain badge ---------- */
+/* ---------- Elysium badge ---------- */
 .chain-badge {
   display: inline-flex;
   flex-wrap: wrap;
