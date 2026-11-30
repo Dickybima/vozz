@@ -50,6 +50,7 @@ $VOZZ launches on **Montra** (montramarkets.xyz) on **Elysium**, Kinetiq's EVM L
 - `video/beta-demo.html` — source of that video (a scripted canvas mock of the beta UI; open it in a browser to preview in real time)
 - `video/render.js` — renders the video frame by frame and encodes it
 - `assets/how-to-join.mp4` (+ poster) — old tutorial for the removed waitlist; no longer used on the site.
+- `assets/vozz-teaser.mp4` (+ poster) — 30s 1080p "Introducing VOZZ · coming soon" teaser for X: the hash puzzle, the miner finding a block, the pool rules, launching on Montra (VOZZ/HYPE) and COMING SOON, cut to the trailer soundtrack. Source `video/teaser.html`; re-render with `node video/render-teaser.js`.
 - `assets/vozz-trailer.mp4` (+ poster) — 45s 1080p hype trailer with an original synthesized soundtrack (128 BPM): kinetic typography, glitch/shockwave effects and cuts from the gameplay and waitlist recordings. Re-render with `node video/render-trailer.js` (scenes in `video/trailer.html`, music in `video/trailer-music.py`, needs python3 + numpy).
 - `assets/mining-gameplay.mp4` (+ poster) — 65s 1080p gameplay video recorded from the real beta (`play/`), starting from a demo save. Re-record it with `node video/record-mining.js`. Both recorders share `video/recorder.js`.
 - `play/` — the earlier simulated idle-mining game (`index.html`, `game.css`, `game.js`); no longer linked from the site.
